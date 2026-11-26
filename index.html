@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14532d">
+<title>Dari Rakyat ke Istana</title>
+<style>
+:root {
+  --bg: #0f1a12; --panel: #17231a; --panel2: #1f2e22; --ink: #ecf2ea; --muted: #9fb1a2; --line: #2c3f30;
+  --leaf: #4ade80; --gold: #facc15; --danger: #f87171; --shadow: 0 6px 20px rgba(0,0,0,.45);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.layar { position: fixed; inset: 0; }
+/* judul */
+#judul { overflow-y: auto; display: flex; justify-content: center; background: radial-gradient(ellipse at top, #1f3a24, var(--bg) 70%); }
+#judul .isi { width: 100%; max-width: 460px; padding: 28px 16px 40px; }
+#judul h1 { font-size: 30px; margin: 8px 0 4px; letter-spacing: -.5px; }
+#judul .sub { color: var(--muted); margin-bottom: 18px; }
+#judul .logo { font-size: 46px; }
+.btn { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin: 8px 0; box-shadow: var(--shadow); }
+.btn b { display: block; font-size: 15px; } .btn span { display: block; color: var(--muted); font-size: 12.5px; }
+.btn.utama { background: #166534; border-color: #22c55e; }
+.btn:disabled { opacity: .45; cursor: default; }
+input { font: inherit; width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); }
+.baris { display: flex; gap: 8px; align-items: center; }
+.kecil { font-size: 12px; color: var(--muted); }
+.pilihan { display: flex; gap: 6px; margin: 6px 0; }
+.pilihan button { flex: 1; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; padding: 8px; }
+.pilihan button.on { border-color: var(--leaf); background: #14532d; }
+/* game */
+#game canvas#peta { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+#stat { flex: 1; min-width: 0; background: rgba(15,26,18,.88); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; box-shadow: var(--shadow); }
+#stat .nama { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stat .angka { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; margin-top: 2px; }
+#stat .bar { height: 6px; border-radius: 3px; background: #334155; overflow: hidden; margin-top: 4px; }
+#stat .bar i { display: block; height: 100%; background: linear-gradient(90deg, #facc15, #ef4444); }
+#tujuan { margin-top: 5px; font-size: 12.5px; color: #fde68a; }
+#kanan { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+#mini { width: 150px; height: 112px; border-radius: 10px; border: 1px solid var(--line); box-shadow: var(--shadow); image-rendering: pixelated; cursor: pointer; }
+#waktu { background: rgba(15,26,18,.88); border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; font-size: 12px; text-align: right; }
+.tbl { display: flex; gap: 4px; }
+.tbl button { background: rgba(15,26,18,.88); border: 1px solid var(--line); border-radius: 9px; padding: 4px 8px; font-size: 12px; }
+#feed { position: absolute; left: 8px; bottom: 86px; max-width: min(460px, 70vw); font-size: 12px; pointer-events: none; }
+#feed div { background: rgba(15,26,18,.78); border-radius: 8px; padding: 3px 7px; margin-top: 3px; animation: masuk .3s; }
+@keyframes masuk { from { opacity: 0; transform: translateY(6px); } }
+#skill { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 6px; }
+#skill button { position: relative; width: 64px; height: 64px; border-radius: 14px; border: 1px solid var(--line); background: rgba(23,35,26,.95); box-shadow: var(--shadow); font-size: 11px; line-height: 1.1; padding: 2px; overflow: hidden; }
+#skill button .em { display: block; font-size: 22px; }
+#skill button .cd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.6); }
+#skill button.siap { border-color: var(--leaf); }
+#skill button.naik { border-color: var(--gold); background: #713f12; }
+#sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--shadow); padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); max-height: 60vh; overflow-y: auto; z-index: 5; }
+#sheet h3 { margin: 0 0 4px; font-size: 16px; }
+#sheet .ket { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+#sheet .aksi { display: block; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px; margin: 6px 0; }
+#sheet .aksi b { display: block; } #sheet .aksi span { color: var(--muted); font-size: 12px; }
+#sheet .aksi:disabled { opacity: .45; }
+#sheet .tutup { float: right; background: none; border: 0; font-size: 20px; color: var(--muted); }
+#tawar { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; gap: 6px; width: min(92vw, 420px); }
+#tawar div { background: #7f1d1d; border: 1px solid #ef4444; border-radius: 12px; padding: 8px 10px; box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; }
+#tawar div span { flex: 1; font-size: 13px; }
+#tawar button { background: #facc15; color: #1c1917; border: 0; border-radius: 9px; padding: 7px 10px; font-weight: 800; }
+#toast { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); background: rgba(0,0,0,.85); padding: 9px 14px; border-radius: 12px; z-index: 9; max-width: 86vw; text-align: center; }
+#dialog { position: absolute; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(94vw, 560px); z-index: 8; display: flex; gap: 10px; background: rgba(15,26,18,.97); border: 2px solid var(--gold); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+#dialog .potret { font-size: 40px; line-height: 1; }
+#dialog .isi { flex: 1; font-size: 14.5px; }
+#dialog .siapa { font-weight: 800; color: var(--gold); margin-bottom: 3px; }
+#dialog button { float: right; margin-top: 8px; background: var(--gold); color: #1c1917; border: 0; border-radius: 9px; padding: 7px 14px; font-weight: 800; }
+#kartu-bab { position: absolute; inset: 0; z-index: 9; background: rgba(5,10,6,.88); display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+#kartu-bab h2 { font-size: 30px; margin: 6px 0; }
+#tujuan ul { margin: 3px 0 0; padding-left: 18px; } #tujuan li.ok { color: #86efac; text-decoration: line-through; }
+#akhir { overflow-y: auto; background: rgba(5,10,6,.92); display: flex; justify-content: center; z-index: 20; }
+#akhir .isi { max-width: 480px; width: 100%; padding: 24px 16px; }
+.rank div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+@media (max-width: 600px) {
+  #mini { width: 104px; height: 78px; }
+  #skill button { width: 56px; height: 56px; }
+  #feed { bottom: 76px; }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+<script src="js/sim/rules.js?v=7"></script>
+<script src="js/sim/map.js?v=7"></script>
+<script src="js/sim/bots.js?v=7"></script>
+<script src="js/sim/sim.js?v=7"></script>
+<script src="js/net/snap.js?v=7"></script>
+<script src="js/net/room.js?v=7"></script>
+<script src="js/campaign.js?v=7"></script>
+<script src="js/render/sprites.js?v=7"></script>
+<script src="js/render/renderer.js?v=7"></script>
+</head>
+<body>
+<section id="judul" class="layar">
+  <div class="isi">
+    <div class="logo">🏛️</div>
+    <h1>Dari Rakyat ke Istana</h1>
+    <div class="sub">Mulai sebagai rakyat biasa di Negeri di Balik Daun. Bertahan dari pengangguran, lalu pilih jalanmu: jadi <b>pejabat</b> yang memeras sampai ke Istana, atau <b>pengusaha</b> yang membeli segalanya sampai jadi Presiden Direktur multinasional.</div>
+    <label class="kecil" for="in-nama">Namamu</label>
+    <input id="in-nama" maxlength="12" placeholder="mis. Joshua">
+    <button class="btn" id="btn-skirmish"><b>⚔️ Tanding vs Bot</b><span>Kamu + 3 bot di satu peta. Siapa duluan sampai puncak?</span></button>
+    <div class="kecil">Durasi</div>
+    <div class="pilihan" id="preset"><button data-p="kilat" class="on">⚡ Kilat ±30 mnt</button><button data-p="normal">🕰️ Normal ±45 mnt</button></div>
+    <button class="btn" id="btn-lanjut" hidden><b>▶ Lanjutkan</b><span></span></button>
+    <button class="btn utama" id="btn-petualangan"><b>📖 Petualangan</b><span>Kisah 4 bab: dari kampung, kota, provinsi, sampai ibu kota. Disimpan otomatis.</span></button>
+    <button class="btn" id="btn-kisah-lanjut" hidden><b>▶ Lanjutkan Petualangan</b><span></span></button>
+    <h3 style="margin:18px 0 4px">🌐 Main Bareng</h3>
+    <div class="kecil">2–4 pemain lewat kode room. Kursi kosong diisi bot. Durasi mengikuti pilihan di atas.</div>
+    <button class="btn" id="btn-host"><b>🏠 Buat Room</b><span>Kamu jadi host: biarkan tab ini tetap terbuka (sebaiknya di laptop).</span></button>
+    <div class="baris"><input id="in-kode" maxlength="4" placeholder="KODE" style="text-transform:uppercase;letter-spacing:4px;font-weight:800"><button class="btn" id="btn-gabung" style="width:auto;margin:0"><b>Gabung</b></button></div>
+    <div id="online-note" class="kecil"></div>
+    <p class="kecil">Satir fiksi. Semua tokoh & lembaga rekaan. Aset: Kenney (CC0).</p>
+  </div>
+</section>
+
+<section id="game" class="layar" hidden>
+  <canvas id="peta"></canvas>
+  <div id="hud">
+    <div id="stat"></div>
+    <div id="kanan">
+      <canvas id="mini" width="300" height="224"></canvas>
+      <div id="waktu"></div>
+      <div class="tbl"><button id="btn-zoomout">－</button><button id="btn-zoomin">＋</button><button id="btn-speed">▶ 1×</button><button id="btn-menu">☰</button></div>
+    </div>
+  </div>
+  <div id="tawar"></div>
+  <div id="feed"></div>
+  <div id="skill"></div>
+  <div id="sheet" hidden></div>
+  <div id="dialog" hidden><div class="potret" id="d-potret"></div><div class="isi"><div class="siapa" id="d-siapa"></div><div id="d-teks"></div><button id="d-lanjut">Lanjut ▶</button></div></div>
+  <div id="kartu-bab" hidden><div><div class="kecil" id="kb-no"></div><h2 id="kb-judul"></h2><div id="kb-sub"></div><button id="kb-lanjut" class="btn utama" style="text-align:center;margin-top:14px"><b>Mulai</b></button></div></div>
+  <div id="toast" hidden></div>
+  <div id="banner" hidden style="position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#7f1d1d;border:1px solid #ef4444;border-radius:10px;padding:6px 10px;font-size:12.5px;z-index:7"></div>
+</section>
+
+<section id="lobi" class="layar" hidden style="overflow-y:auto;display:flex;justify-content:center">
+  <div class="isi" style="max-width:460px;width:100%;padding:24px 16px">
+    <h2>Ruang tunggu</h2>
+    <div class="btn" style="text-align:center"><div class="kecil">Kode room</div><div id="l-kode" style="font-size:34px;font-weight:900;letter-spacing:8px">----</div></div>
+    <button class="btn" id="btn-bagikan" style="text-align:center"><b>📤 Bagikan link</b></button>
+    <h3>Pemain</h3>
+    <div id="l-pemain" class="rank"></div>
+    <p class="kecil" id="l-preset"></p>
+    <button class="btn utama" id="btn-mulai" hidden style="text-align:center"><b>Mulai permainan</b></button>
+    <p class="kecil" id="l-tunggu" hidden>Menunggu host memulai…</p>
+    <button class="btn" id="btn-l-keluar" style="text-align:center">Keluar</button>
+  </div>
+</section>
+
+<section id="akhir" class="layar" hidden><div class="isi" id="akhir-isi"></div></section>
+
+<script src="js/ui.js?v=7"></script>
+</body>
+</html>
